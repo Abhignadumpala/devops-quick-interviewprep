@@ -1,6 +1,9 @@
 # DevOps Quick Interview Prep
 
-Short, spoken-style answers for **quick revision before an interview**. Each answer is 2–3 sentences: say it in about 20 seconds, then add an example.
+Short answers in simple English for **quick revision before an interview**. Each question has a **Definition** (or short answer) and 2–3 bullets, or a small table for "X vs Y" questions.
+
+- **⭐ Very Important (asked in class):** questions from my classes. Read these first.
+- **Other Questions:** more common interview questions.
 
 > **Tip:** interviewers almost always follow up with **"why?"** or **"where did you use it?"**. Every file ends with **Say it with my project**: real examples from my labs to back up the answer.
 
@@ -15,11 +18,13 @@ Short, spoken-style answers for **quick revision before an interview**. Each ans
 | 07 | [Terraform](07-terraform.md) | IaC, state, providers, modules, workspaces, drift |
 | 08 | [Ansible](08-ansible.md) | Agentless, inventory, playbooks, roles, idempotency, Vault |
 | 09 | [Docker](09-docker.md) | Image, container, Dockerfile, layers, multi-stage, networks, volumes, Compose |
-| 10 | [Kubernetes](10-kubernetes.md) | Architecture, pod, Deployment, Service, ConfigMap/Secret, probes, HPA, RBAC |
+| 10 | [Kubernetes](10-kubernetes.md) | Architecture, pod, sidecar, probes, Service, Ingress, Karpenter, service mesh |
 | 11 | [CI/CD: Jenkins & GitHub Actions](11-cicd-jenkins-github-actions.md) | Pipelines, agents/runners, triggers, matrix, caching, secrets |
 | 12 | [Helm, Argo CD & GitOps](12-helm-argocd-gitops.md) | Charts, values, releases, GitOps, sync, drift |
-| 13 | [Monitoring & logging](13-monitoring-logging.md) | Prometheus, Grafana, alerts, ELK, CloudWatch, SLI/SLO |
-| 14 | [DevSecOps](14-devsecops.md) | SAST, DAST, SCA, image scanning, secrets management, least privilege |
-| 15 | [Scenario & troubleshooting](15-scenarios-troubleshooting.md) | CrashLoopBackOff, Pending pods, 502s, disk full, failed deploys |
+| 13 | [Monitoring & observability](13-monitoring-logging.md) | OpenTelemetry, Prometheus, Grafana, ELK, CloudWatch, SLI/SLO |
+| 14 | [DevSecOps](14-devsecops.md) | SAST/SCA, supply chain, image signing, 4C's, Falco, secrets |
+| 15 | [Scenario & troubleshooting](15-scenarios-troubleshooting.md) | CrashLoopBackOff, ImagePullBackOff, 502/503, API server down, disk full |
+| 16 | [Kubernetes security](16-kubernetes-security.md) | RBAC, ServiceAccounts, Pod Identity, Security Context, certificates, pod priority, production EKS |
+| 17 | [Disaster recovery & migration](17-disaster-recovery-migration.md) | 4 DR strategies, RTO/RPO, 6 R's of migration |
 
 **Full notes** (step-by-step labs): [devops-notes](https://github.com/Abhignadumpala/devops-notes)

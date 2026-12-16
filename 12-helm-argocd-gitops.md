@@ -2,38 +2,108 @@
 
 [← All topics](README.md)
 
+## ⭐ Very Important (asked in class)
+
+### How do you see which Helm releases are installed and their version?
+**Answer:** `helm list -n <namespace>`, or `helm list -A` for all namespaces.
+
+- It shows the release name, revision, status, chart version and app version.
+- It doesn't show pods; for that, use `kubectl get pods`.
+
+### How do you roll back a Helm release?
+1. `helm history <release>` to see the old revisions.
+2. `helm rollback <release> <revision>`, like `helm rollback argocd 1`.
+3. The rollback is saved as a **new** revision.
+
+### Chart version vs app version?
+| Chart version | App version |
+|---|---|
+| Version of the **Helm package** | Version of the **app inside it** |
+| `version` in `Chart.yaml` | `appVersion`, like Argo CD v3 |
+
+### How do you install a tool like Jenkins or Prometheus in Kubernetes?
+1. Search for the tool on **Artifact Hub**.
+2. Choose the official chart.
+3. Run `helm repo add`, `helm repo update` and `helm install`.
+
+### What is Artifact Hub?
+**Definition:** A public website that lists Helm charts.
+
+- It shows the install commands, values and badges like "Official".
+- The chart itself is downloaded from the publisher's repo.
+
+### What is `kubectl patch`?
+**Definition:** It changes one setting of an existing object without deleting it.
+
+- Example: `kubectl patch svc argocd-server -n argocd -p '{"spec":{"type":"LoadBalancer"}}'` changes the Service type.
+
+### Why is the Argo CD server Service a LoadBalancer in EKS?
+**Answer:** So we can open the Argo CD dashboard from the internet.
+
+- AWS creates a load balancer with a public address.
+- The default ClusterIP works only inside the cluster.
+
+## Other Questions
+
 ### What is Helm?
-> "Helm is the package manager for Kubernetes. A chart bundles templated YAML manifests, and `values.yaml` lets me install the same app with different settings per environment."
+**Definition:** Helm is the package manager for Kubernetes, like `apt` or `dnf` for Linux.
+
+- A **chart** is a package of YAML templates.
+- A `values.yaml` file gives different settings for dev and prod.
 
 ### Chart, values, release?
-> "A chart is the package (templates + `Chart.yaml`). Values are the settings that fill in the templates. A release is one installed copy of a chart in a cluster."
-
-### Common Helm commands?
-> "`helm install`, `helm upgrade --install`, `helm list`, `helm rollback app 1` and `helm template` to see the rendered YAML without installing."
+| Word | Meaning |
+|---|---|
+| **Chart** | The package (templates) |
+| **Values** | The settings that fill the templates |
+| **Release** | One installed copy of a chart in the cluster |
 
 ### Why Helm instead of plain YAML?
-> "No copy-pasted YAML per environment, versioned releases with one-command rollback, and easy installs of third-party tools like the ingress controller or Prometheus."
+- No copying YAML files for each environment.
+- Every install has a version; roll back with one command.
+- Easy to install tools like Prometheus.
 
 ### What is GitOps?
-> "GitOps means Git is the single source of truth for what runs in the cluster. A tool in the cluster pulls from Git and keeps the cluster in sync, so every change is a reviewed commit."
+**Definition:** GitOps means **Git is the only source of truth** for what runs in the cluster.
+
+- A tool inside the cluster reads Git.
+- It makes the cluster the same as Git.
+- Every change is a reviewed commit.
 
 ### Push vs pull deployment?
-> "Push: the CI pipeline runs `kubectl` or `helm` against the cluster, so CI needs cluster credentials. Pull (GitOps): Argo CD inside the cluster pulls from Git, so no cluster credentials leave the cluster."
+| Push | Pull (GitOps) |
+|---|---|
+| The CI pipeline runs `kubectl` or `helm` against the cluster | Argo CD inside the cluster pulls from Git |
+| The pipeline needs cluster access | No cluster passwords leave the cluster |
 
 ### What is Argo CD?
-> "A GitOps continuous delivery tool for Kubernetes. It watches a Git repo, compares it with the live cluster, shows the difference, and syncs the cluster to match Git."
+**Definition:** A GitOps tool for Kubernetes.
+
+- It watches a Git repo and compares it with the cluster.
+- It shows the differences.
+- It syncs the cluster to match Git.
 
 ### Synced, OutOfSync, Healthy?
-> "Synced means the cluster matches Git; OutOfSync means it differs. Healthy means the resources are running fine, like Deployments with all their pods ready."
+| Status | Meaning |
+|---|---|
+| **Synced** | The cluster matches Git |
+| **OutOfSync** | The cluster is different from Git |
+| **Healthy** | The apps are running fine |
 
-### What are auto-sync, prune and self-heal?
-> "Auto-sync applies Git changes automatically. Prune deletes resources removed from Git. Self-heal reverts manual changes in the cluster back to what Git says."
+### Auto-sync, prune and self-heal?
+| Setting | What it does |
+|---|---|
+| **Auto-sync** | Applies changes from Git automatically |
+| **Prune** | Deletes things that were removed from Git |
+| **Self-heal** | Undoes changes made by hand in the cluster |
 
 ### How do you roll back with GitOps?
-> "Revert the commit in Git, and Argo CD syncs the cluster back to the old version."
+**Answer:** Revert the commit in Git. Argo CD sees it and puts the old version back.
 
 ### How does CI connect to Argo CD?
-> "CI builds and pushes the image with a new tag, then updates the image tag in the GitOps repo. Argo CD sees the commit and deploys it."
+1. CI builds the image with a new tag and pushes it.
+2. CI updates the image tag in the GitOps repo.
+3. Argo CD sees the new commit and deploys it.
 
 ---
 

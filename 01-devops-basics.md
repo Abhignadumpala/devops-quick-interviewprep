@@ -2,42 +2,91 @@
 
 [← All topics](README.md)
 
+## Questions
+
 ### What is DevOps?
-> "DevOps is a culture and set of practices that brings development and operations together to deliver software faster and more reliably. It uses automation, CI/CD, infrastructure as code and monitoring so changes go from commit to production in small, safe steps."
+**Definition:** DevOps is a way of working where the developer team and the operations team work together to release software fast and safely.
+
+- Build, test and deploy are **automated** with a CI/CD pipeline.
+- Servers are written as **code** (Terraform, Ansible), not set up by hand.
+- Apps are **monitored**, so problems are found and fixed quickly.
 
 ### Why do companies need DevOps?
-> "Without DevOps, the developer team and the operations team work separately and don't talk much. Releases are slow and done by hand, and when something breaks it's hard to find the cause. DevOps makes releases faster, reduces failures and helps fix problems quickly."
+**Answer:** Without DevOps, the developer team and the operations team work separately and don't talk much.
+
+- Releases are slow and done by hand.
+- When something breaks, it's hard to find the cause.
+- DevOps makes releases faster, reduces failures and helps fix problems quickly.
 
 ### What is SDLC?
-> "The Software Development Life Cycle is the set of phases to build software: plan, design, develop, test, deploy and maintain. DevOps automates and connects these phases so they repeat quickly."
+**Definition:** SDLC (Software Development Life Cycle) is the list of steps to make software.
+
+- Steps: **plan → design → build → test → deploy → maintain**.
+- The steps repeat for every new feature.
+- DevOps automates these steps so they repeat quickly.
 
 ### Waterfall vs Agile?
-> "Waterfall runs each phase once, in order, so feedback comes only at the end. Agile delivers in short sprints of 1–2 weeks, getting feedback after every sprint and adjusting."
+**Answer:** Waterfall does everything once, in order. Agile works in small parts with feedback after each part.
 
-### What is CI?
-> "Continuous Integration means every developer merges code often, and each push automatically builds and tests it. Bugs are caught within minutes instead of at release time."
+| Waterfall | Agile |
+|---|---|
+| Each step once, one after another | Small parts called **sprints** (1–2 weeks) |
+| See the result only at the end | Feedback after every sprint |
+| Hard to change plans | Easy to change plans |
+
+### What is CI (Continuous Integration)?
+**Definition:** CI means developers add their code to the main branch often, and every change is built and tested automatically.
+
+- Every push starts the pipeline.
+- The pipeline builds the code and runs the tests.
+- Bugs are found in minutes, not weeks later.
 
 ### Continuous Delivery vs Continuous Deployment?
-> "In Continuous Delivery every change is built, tested and ready to release, but production needs a manual approval. In Continuous Deployment every change that passes the tests goes to production automatically."
+**Answer:** In both, every change is built and tested automatically. The difference is the last step.
+
+| Continuous Delivery | Continuous Deployment |
+|---|---|
+| A person **approves** before production | Goes to production **automatically** |
+| Common in most companies | Needs very good tests |
 
 ### What is Infrastructure as Code (IaC)?
-> "IaC means defining servers, networks and other infrastructure in code files, like Terraform, instead of clicking in a console. It's version-controlled, repeatable and reviewable like application code."
+**Definition:** IaC means we write servers, networks and databases in code files, for example with Terraform, instead of clicking in the console.
+
+- The code is saved in **Git**, so we have history and reviews.
+- Dev and prod are the **same**, because they come from the same code.
+- One command creates, changes or deletes everything.
 
 ### What is shift-left?
-> "Shift-left means doing testing and security checks earlier in the pipeline, at commit and build time, not just before release. Bugs found early are cheaper and faster to fix."
+**Definition:** Shift-left means doing tests and security checks **early**, when the code is written, not just before release.
+
+- Scans run on every commit and pull request.
+- A bug found early is cheaper and easier to fix.
 
 ### What are the DORA metrics?
-> "Four metrics to measure DevOps performance: deployment frequency, lead time for changes, change failure rate and time to restore service."
+**Definition:** Four numbers that show how good a DevOps team is.
+
+- **Deployment frequency:** how often we deploy.
+- **Lead time:** how long a change takes to reach production.
+- **Change failure rate:** how many deployments fail.
+- **Time to restore:** how fast we fix a failure.
 
 ### Mutable vs immutable infrastructure?
-> "Mutable means changing servers in place, by patching and updating. Immutable means never changing a running server: you build a new image and replace the old one, which avoids configuration drift."
+**Answer:** Mutable means we change running servers. Immutable means we replace them.
+
+| Mutable | Immutable |
+|---|---|
+| Update and patch the running server | Build a new image and replace the server |
+| Servers slowly become different | All servers stay the same |
 
 ### What is configuration drift?
-> "Drift is when a server's real state slowly moves away from its defined state because of manual changes. Tools like Ansible and Terraform detect and fix it."
+**Definition:** Drift happens when someone changes a server by hand, so it's no longer the same as our code.
+
+- Example: someone edits a config file directly on one server.
+- Ansible and Terraform find these differences and fix them.
 
 ---
 
 ## Say it with my project
 
-- **CI/CD:** "I built a DevSecOps pipeline in GitHub Actions for a Node.js app: lint → test → build → deploy, with CodeQL scanning and Dependabot."
-- **IaC + config management:** "I deployed the RoboShop microservices app first with shell scripts, then moved it to Ansible roles, so the same setup can be repeated on any server."
+- **CI/CD:** "I built a DevSecOps pipeline in GitHub Actions for a Node.js app. It runs lint, test, build and deploy, with CodeQL security scanning and Dependabot."
+- **Automation:** "I deployed the RoboShop microservices app first with shell scripts, then with Ansible roles. Now the same setup can be repeated on any server."

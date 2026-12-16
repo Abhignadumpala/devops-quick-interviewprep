@@ -2,55 +2,127 @@
 
 [← All topics](README.md)
 
+## ⭐ Very Important (asked in class)
+
+### How do you send internet traffic to apps in a private subnet?
+**Answer:** We never open the private servers to the internet. A load balancer in the public subnet forwards the traffic.
+
+- Put an **ALB** (load balancer) in the public subnets and add the private servers to its **target group**.
+- The app's security group allows traffic **only from the ALB**; the database allows traffic **only from the app**.
+- Private servers go out to the internet, for updates, through a **NAT gateway**.
+
+```
+ User ─► ALB (public subnet) ─► App (private subnet) ─► DB (private subnet)
+```
+
+### Why put apps in private subnets at all?
+**Answer:** Users need the app, not the servers.
+
+- Private servers can't be reached or scanned from the internet.
+- Only the load balancer is public.
+- There we add HTTPS, a firewall (WAF) and logs.
+
+### How do you connect to a server in a private subnet?
+**Answer:** Through a **bastion host** (a jump server) in the public subnet.
+
+- The bastion allows SSH only from our office IP.
+- Private servers allow SSH only from the bastion.
+- Command: `ssh -J ec2-user@bastion ec2-user@private-ip`.
+- Many teams now use **SSM Session Manager** instead: no SSH port, no keys, just IAM access.
+
+## Other Questions
+
 ### What is EC2?
-> "Elastic Compute Cloud gives virtual servers (instances) on demand. I choose the AMI, instance type, storage, security group and key pair."
+**Definition:** EC2 gives us virtual servers in AWS.
+
+- We choose the operating system (**AMI**) and the size (**instance type**).
+- We add a disk, a firewall (**security group**) and a **key pair** to log in.
 
 ### On-Demand vs Reserved vs Spot?
-> "On-Demand is full price with no commitment. Reserved or Savings Plans give up to about 70% off for a 1–3 year commitment. Spot is spare capacity at up to 90% off, but AWS can take it back with 2 minutes' notice."
+| On-Demand | Reserved / Savings Plans | Spot |
+|---|---|---|
+| Full price | Up to about 70% cheaper | Up to 90% cheaper |
+| No promise, stop any time | Promise to use it for 1–3 years | AWS can take it back with 2 minutes' warning |
 
 ### What is a VPC?
-> "A Virtual Private Cloud is my own isolated network in AWS, with a CIDR range like `10.0.0.0/16`, divided into subnets."
+**Definition:** A VPC is our own private network in AWS.
 
-### Public vs private subnet?
-> "A public subnet has a route to an Internet Gateway, used for load balancers and bastions. A private subnet has no direct internet route; it goes out through a NAT gateway, used for apps and databases."
+- We give it an IP range, like `10.0.0.0/16`.
+- We divide it into smaller networks called **subnets**.
+
+### Public subnet vs private subnet?
+| Public subnet | Private subnet |
+|---|---|
+| Has a route to the **Internet Gateway** | No direct internet access |
+| Load balancers, bastion hosts | Apps and databases |
 
 ### Internet Gateway vs NAT Gateway?
-> "An IGW allows two-way internet access for public subnets. A NAT gateway lets private instances go out to the internet, for updates, but blocks connections coming in."
+| Internet Gateway | NAT Gateway |
+|---|---|
+| Traffic goes **in and out** | Traffic goes **out only** |
+| For public subnets | For private subnets (updates, downloads) |
 
 ### Security Group vs NACL?
-> "A security group is a stateful firewall on the instance and has only allow rules. A NACL is a stateless firewall on the subnet, has allow and deny rules, and needs both inbound and outbound rules."
+| Security Group | NACL |
+|---|---|
+| Firewall on each **server** | Firewall on the whole **subnet** |
+| Only "allow" rules | "Allow" and "deny" rules |
+| Remembers connections: replies are allowed automatically | Doesn't remember: needs rules for both directions |
 
 ### What is IAM?
-> "Identity and Access Management controls who can do what in AWS, using users, groups, roles and policies. I follow least privilege and use roles instead of access keys on servers."
+**Definition:** IAM controls **who** can do **what** in AWS.
+
+- It uses users, groups, roles and policies.
+- Rule: give only the permissions that are needed (**least privilege**).
 
 ### IAM user vs IAM role?
-> "A user has long-term credentials for a person. A role has temporary credentials that a service, like EC2, Lambda or a Kubernetes pod, assumes."
+| IAM user | IAM role |
+|---|---|
+| For a person | For a service: EC2, Lambda, a Kubernetes pod |
+| Long-term password or keys | Short-term keys that change automatically |
 
 ### What is S3?
-> "Simple Storage Service is object storage for files, backups, logs and static websites. Data is in buckets, it's 11 nines durable, and it has storage classes for cost."
+**Definition:** S3 stores files (objects) in buckets.
 
-### What is ELB? Which types?
-> "Elastic Load Balancing spreads traffic over targets. ALB is layer 7 (HTTP, path routing), NLB is layer 4 (TCP, very fast), and Classic is the old one."
+- Used for backups, logs, images and static websites.
+- It almost never loses data.
+
+### What types of load balancers does AWS have?
+| ALB | NLB | Classic |
+|---|---|---|
+| HTTP, routes by path like `/api` | TCP, very fast | The old type |
 
 ### What is Auto Scaling?
-> "An Auto Scaling Group keeps a minimum number of instances and adds or removes them based on metrics like CPU. It replaces unhealthy instances automatically."
+**Definition:** An Auto Scaling Group adds or removes servers automatically.
+
+- Adds servers when traffic is high, removes them when it's low.
+- Replaces broken servers.
 
 ### What is Route 53?
-> "AWS's DNS service. It holds records (A, CNAME, alias) and supports routing like weighted, latency and failover."
+**Definition:** AWS's DNS service. It connects our domain name to our load balancer or server.
 
 ### What is CloudWatch?
-> "AWS's monitoring service: metrics, logs, alarms and dashboards."
+**Definition:** AWS's monitoring service.
+
+- Collects metrics and logs.
+- Shows dashboards and sends alarms.
 
 ### What is AWS Secrets Manager?
-> "A service to store secrets like DB passwords, encrypted with KMS, with access controlled by IAM, and automatic rotation."
+**Definition:** A service that stores passwords and keys safely, encrypted.
+
+- Access is controlled with IAM.
+- It can change (rotate) passwords automatically.
 
 ### What is EKS?
-> "Elastic Kubernetes Service is managed Kubernetes. AWS runs and patches the control plane; we run the worker nodes or use managed node groups."
+**Definition:** EKS is Kubernetes managed by AWS.
+
+- AWS runs the **control plane** (the brain of the cluster).
+- We run our apps on the **worker nodes**.
 
 ---
 
 ## Say it with my project
 
-- **VPC:** "I built a setup with an ALB in public subnets, apps and databases in private subnets, and SSH through a bastion host."
-- **IAM role:** "My Ansible server reads RoboShop secrets from Secrets Manager using an IAM role attached to the EC2 instance, with no access keys on the server."
-- **Spot:** "I ran my EKS practice clusters on Spot nodes to keep costs low. Kubernetes reschedules pods if AWS takes a node back."
+- **Network:** "I built a setup with the load balancer in public subnets, apps and databases in private subnets, and SSH through a bastion host."
+- **IAM role:** "My Ansible server reads RoboShop passwords from Secrets Manager using an IAM role. There are no access keys on the server."
+- **Spot:** "I ran my EKS practice clusters on Spot nodes to keep costs low. If AWS takes a node back, Kubernetes moves the pods to another node."

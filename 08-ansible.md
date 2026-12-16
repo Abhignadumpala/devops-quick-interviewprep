@@ -2,52 +2,131 @@
 
 [← All topics](README.md)
 
-### What is Ansible?
-> "Ansible is an open-source configuration management and automation tool. It's agentless: it connects over SSH and runs tasks written in YAML playbooks."
+## ⭐ Very Important (asked in class)
 
-### Why Ansible over shell scripts?
-> "Ansible modules are idempotent, it runs on many servers in parallel, it has built-in error handling, and roles make the code reusable and readable."
+### The same variable is set in many places. Which value does Ansible use?
+**Answer:** Ansible follows an order of preference. The command line always wins.
 
-### What is agentless?
-> "Nothing needs to be installed on managed nodes except Python and SSH access. The control node pushes the tasks."
+From highest to lowest:
+1. Command line `-e`
+2. Task `vars`
+3. `vars_files`
+4. `vars_prompt`
+5. Play `vars`
+6. Inventory group vars
 
-### What is an inventory?
-> "A list of the servers Ansible manages, grouped like `[web]` and `[db]`. It can be a static file or dynamic, built from AWS EC2 tags with the `aws_ec2` plugin."
+### How do you run only some tasks in a playbook?
+**Answer:** With **tags**.
 
-### What is a playbook?
-> "A YAML file with one or more plays. Each play maps a group of hosts to a list of tasks."
+- Add `tags:` to the tasks.
+- Run `ansible-playbook file.yml --tags name`.
+- `--skip-tags` skips them; `--list-tags` shows all tags.
 
-### What is a module?
-> "A unit of work Ansible runs, like `dnf`, `copy`, `template`, `service` or `user`. Modules are idempotent: they only change what isn't already correct."
+### How do you store passwords safely in Ansible?
+**Answer:** Encrypt them with **Ansible Vault**.
 
-### What is idempotency?
-> "Running the playbook again makes no extra changes if the server is already in the right state. Tasks report `ok` instead of `changed`."
-
-### What are roles?
-> "A standard folder structure (tasks, handlers, templates, files, vars, defaults) that packages related tasks so they can be reused, like one role per microservice plus a common role."
+- `ansible-vault create` or `ansible-vault encrypt` makes an encrypted file.
+- The encrypted file can go to Git.
+- Give the vault password at run time: `--ask-vault-pass` or a password file that is never in Git.
 
 ### What are handlers?
-> "Tasks that run only when notified by a change, like restarting nginx only if its config file changed."
+**Definition:** Tasks that run only when another task **notifies** them.
+
+- A task notifies only when it **changed** something.
+- Example: restart nginx only if its config file changed.
+- So there's no restart, and no downtime, when nothing changed.
+
+### How does Ansible get the vault password in a pipeline?
+**Answer:** Nobody is there to type it, so the pipeline uses a password file.
+
+- The pipeline writes the file at run time from a CI secret or AWS Secrets Manager.
+- The file is never stored in the repo.
+
+### `include_role` vs `import_role`?
+| `import_role` | `include_role` |
+|---|---|
+| **Static:** loaded before the play starts | **Dynamic:** loaded when Ansible reaches it |
+| `when` and `tags` are copied to every task | Works with loops and conditions |
+
+### `forks` vs `serial`?
+| `forks` | `serial` |
+|---|---|
+| How many servers run the same task **at the same time** | How many servers run the **whole play** before the next group |
+| For speed (default 5) | For rolling updates |
+
+### What is a dynamic inventory and why do we need it?
+**Definition:** A server list built at run time by asking AWS.
+
+- With Auto Scaling, servers come and go and IPs change.
+- A written list (`inventory.ini`) is always out of date.
+- The `aws_ec2` plugin finds the running servers by tag.
+
+### How does the AWS dynamic inventory choose servers?
+1. Look in the **region**.
+2. Keep only **running** servers.
+3. Filter by **tag**, like `Name = roboshop-frontend`.
+4. Use their **private IPs**.
+
+### How do you manage secrets in Ansible?
+- **Ansible Vault** for encrypted files in Git.
+- Or better, **AWS Secrets Manager**, read at run time with a lookup.
+
+## Other Questions
+
+### What is Ansible?
+**Definition:** Ansible is a free tool to set up and manage many servers at once.
+
+- It connects to servers with **SSH**.
+- Tasks are written in YAML files called **playbooks**.
+
+### Why Ansible instead of shell scripts?
+- Tasks are safe to run many times.
+- Runs on many servers at the same time.
+- Better error handling.
+- Roles make the code easy to reuse.
+
+### What does agentless mean?
+**Definition:** We don't install any software on the servers we manage.
+
+- Ansible only needs **SSH** and **Python** on them.
+
+### What is an inventory?
+**Definition:** The list of servers Ansible manages, in groups like `[web]` and `[db]`.
+
+### What is a playbook?
+**Definition:** A YAML file that says **which servers** to use and **which tasks** to run on them.
+
+### What is a module?
+**Definition:** A ready-made task.
+
+- Examples: `dnf` (install packages), `copy`, `template`, `service`, `user`.
+
+### What is idempotency?
+**Definition:** If the server is already correct, running the playbook again changes nothing.
+
+- Tasks show `ok`, not `changed`.
+
+### What are roles?
+**Definition:** A fixed folder structure for one job: tasks, handlers, templates, files, vars.
+
+- Example: one role for each microservice, plus one common role.
 
 ### What are facts?
-> "System info Ansible collects at the start, like OS, IP and memory, available as variables like `ansible_distribution`."
+**Definition:** Information Ansible collects from each server at the start.
 
-### What is Ansible Vault?
-> "It encrypts sensitive files or values (passwords, keys) so they can be stored in Git. You run with `--ask-vault-pass` or a vault password file."
+- Examples: OS, IP address, memory.
+- We use them as variables, like `ansible_distribution`.
 
-### `include` vs `import`?
-> "`import_tasks` is static: it's processed when the playbook is parsed. `include_tasks` is dynamic: it's processed at run time, so it works with loops and conditions."
-
-### How do you run tasks on only some steps?
-> "With tags: `ansible-playbook site.yml --tags nginx`, or skip them with `--skip-tags`."
-
-### How do you speed up Ansible?
-> "Increase `forks` for parallelism, turn off fact gathering when not needed, use `pipelining`, and use `async` for long tasks."
+### How do you make Ansible faster?
+- Increase `forks`.
+- Turn off fact gathering when not needed.
+- Turn on `pipelining`.
+- Use `async` for long tasks.
 
 ---
 
 ## Say it with my project
 
-- **Shell → Ansible:** "I moved the RoboShop deployment from shell scripts to Ansible: first one playbook per service, then roles with a common role and handlers."
-- **Secrets journey:** "In V1 passwords were hardcoded in group_vars. In V2 I used Ansible Vault, but editing, re-encrypting and sharing the vault password got painful. So I moved to AWS Secrets Manager, read with the `amazon.aws.secretsmanager_secret` lookup through an IAM role, and secret management became easy."
-- **Dynamic inventory:** "I used the `aws_ec2` inventory plugin to find servers by tags instead of hardcoding IPs."
+- **Shell → Ansible:** "I moved RoboShop from shell scripts to Ansible: first one playbook per service, then roles with a common role and handlers."
+- **Secrets journey:** "In V1, passwords were written in plain text in group_vars. In V2 I used Ansible Vault, but editing, encrypting again and sharing the vault password was painful. So I moved to AWS Secrets Manager with an IAM role, and secret management became easy."
+- **Dynamic inventory:** "I used the `aws_ec2` plugin to find servers by tag instead of writing IP addresses by hand."

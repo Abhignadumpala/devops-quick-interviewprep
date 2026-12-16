@@ -2,72 +2,269 @@
 
 [← All topics](README.md)
 
-### What is Kubernetes (K8s)?
-> "Kubernetes is an open-source platform for orchestrating containers across a cluster of machines. It handles scheduling, scaling, self-healing, rolling updates and service discovery."
+> Security questions (RBAC, ServiceAccounts, Pod Identity, certificates) are in [16 · Kubernetes Security](16-kubernetes-security.md). Troubleshooting is in [15 · Scenarios](15-scenarios-troubleshooting.md).
 
-### Kubernetes architecture?
-> "The control plane has the API server (the front door), etcd (the cluster database), the scheduler (picks a node for each pod) and the controller manager (keeps desired state). Each worker node runs the kubelet, kube-proxy and a container runtime like containerd."
+## ⭐ Very Important (asked in class)
+
+### In a sidecar, the app writes logs in container 1. How does container 2 get them? Do containers in one pod share files automatically?
+**Answer:** No. The network is shared automatically, but files are not.
+
+- **Network:** shared by default. Same IP, so they talk on `localhost`.
+- **Files:** not shared. Each container has its own files from its own image.
+- **To share logs:** add a volume (usually `emptyDir`) to the pod and mount it in **both** containers. The app writes the log there, and the sidecar reads the same file and sends it out.
+
+| What | Shared automatically? |
+|---|---|
+| Network (IP, localhost) | ✅ Yes |
+| Files | ❌ No, only with a shared volume |
+
+### How do you see the logs of two containers in one pod?
+**Answer:** Add the container name with `-c`.
+
+- App: `kubectl logs mypod -c nginx`.
+- Sidecar: `kubectl logs mypod -c fluentd`.
+- All containers: `--all-containers`. Logs of a crashed container: `--previous`.
+
+### What is a liveness probe?
+**Definition:** A liveness probe checks again and again if the app is still alive.
+
+- If the app stops answering, Kubernetes **restarts** the container.
+- It's self-healing for the app.
+
+### What happens when a liveness probe fails?
+- After it fails a few times in a row (`failureThreshold`), the kubelet restarts the container.
+- The RESTARTS count goes up.
+- If it keeps failing, Kubernetes waits longer between restarts and the pod shows **CrashLoopBackOff**.
+
+### What are the 3 ways a probe can check the app?
+| Type | Checks | Healthy when |
+|---|---|---|
+| **HTTP** | A web path, like `/health` | Answer is 200–399 |
+| **TCP** | A port | The port accepts connections |
+| **EXEC** | A command inside the container | Exit code is 0 |
+
+### What is a readiness probe?
+**Definition:** A readiness probe checks if the pod is ready to receive users' traffic.
+
+- If it fails, the pod is **removed from the Service**, so no traffic goes to it.
+- The pod is **not restarted**.
+- When the check passes again, traffic comes back.
+
+### What is a startup probe?
+**Definition:** The first probe. It waits until a slow app has finished starting.
+
+- Until it passes, liveness and readiness don't run.
+- So Kubernetes doesn't restart a slow app while it's still booting.
+- Used for big Java or Spring Boot apps.
+
+### Startup vs liveness vs readiness?
+| Probe | Question | When it fails |
+|---|---|---|
+| **Startup** | Has the app finished starting? | Restart |
+| **Liveness** | Is the app still alive? | Restart |
+| **Readiness** | Is it ready for traffic? | No traffic, **no restart** |
+
+### How do you know which probe is failing from `kubectl get pods`?
+| You see | Failing probe |
+|---|---|
+| `0/1`, RESTARTS going up, or CrashLoopBackOff | Liveness or startup |
+| `0/1 Running`, no new restarts | Readiness |
+
+Confirm with `kubectl describe pod`: the events say which probe failed.
+
+### Karpenter vs Cluster Autoscaler?
+| Cluster Autoscaler | Karpenter |
+|---|---|
+| Adds nodes slowly | Adds nodes in about 30–60 seconds |
+| Only the one fixed server type of a node group | Looks at the waiting pods and launches the **right size** of server |
+| Doesn't optimize cost much | Removes or replaces nodes that aren't used much, uses Spot |
+
+### What is a service mesh?
+**Definition:** A service mesh is a layer that secures and manages the traffic between microservices.
+
+- It adds a **sidecar proxy** to every pod.
+- The proxy does encryption (mTLS), routing, retries and metrics.
+- No change to the app code.
+
+### Why use a service mesh?
+**Answer:** With many microservices, every call between services needs the same things.
+
+- Encryption, access control, retries, timeouts and metrics.
+- Writing that into every app is hard and not consistent.
+- The mesh does it the same way for all services.
+
+### What is a sidecar proxy?
+**Definition:** A proxy container, like **Envoy** in Istio, that runs next to the app in the same pod.
+
+- All the pod's traffic goes through it.
+- It encrypts, routes, retries and measures every call.
+- The app just calls `http://service` as normal.
+
+### What is Istio and its main parts?
+**Definition:** Istio is the most popular service mesh.
+
+- **Data plane:** the Envoy sidecars in the pods. They carry the traffic.
+- **Control plane:** `istiod`. It sends the rules to the proxies and gives out certificates for encryption.
+
+### How does a service mesh secure traffic between services?
+- `istiod` gives each pod a short-lived certificate, based on its ServiceAccount, and renews it automatically.
+- Both sides check each other's certificate (**mutual TLS**), so traffic is encrypted and both are verified.
+- Policies control which service can call which.
+
+### When should you NOT use a service mesh?
+**Answer:** When there are only a few services.
+
+- NetworkPolicy and Ingress are enough.
+- A mesh adds delay and uses more CPU and memory in every pod.
+- It adds new things that can break and takes time to learn.
+
+## Other Questions
+
+### What is Kubernetes (K8s)?
+**Definition:** Kubernetes is a free tool that runs and manages containers on many servers together.
+
+- It decides where each container runs.
+- It restarts containers that crash (**self-healing**).
+- It adds more copies when traffic grows and updates apps without downtime.
+
+### Explain Kubernetes architecture.
+**Answer:** Two parts: the **control plane** (the brain) and the **worker nodes** (where apps run).
+
+| Control plane | Job |
+|---|---|
+| API server | The front door; every request goes through it |
+| etcd | The database of the cluster |
+| Scheduler | Chooses a node for each pod |
+| Controller manager | Keeps everything as we asked |
+
+| Worker node | Job |
+|---|---|
+| kubelet | Starts the pods on the node |
+| kube-proxy | Networking for Services |
+| Container runtime (containerd) | Runs the containers |
 
 ### What happens when you run `kubectl apply`?
-> "kubectl sends the YAML to the API server, which validates it and saves it in etcd. The scheduler assigns the pod to a node, and that node's kubelet tells the container runtime to start it."
+1. kubectl sends the YAML to the **API server**.
+2. The API server checks it and saves it in **etcd**.
+3. The **scheduler** chooses a node.
+4. The **kubelet** on that node starts the container.
 
 ### What is a pod?
-> "A pod is the smallest deployable unit in Kubernetes. It wraps one or more containers that share network and storage and are scheduled together on the same node."
+**Definition:** A pod is the smallest unit we can deploy in Kubernetes.
+
+- It has one or more containers.
+- The containers share the same network (one IP) and can share storage.
+- They always run on the same node.
+
+### What is a multi-container pod?
+**Definition:** A multi-container pod runs two or more containers in the same pod. They share the same network (one IP, they talk on `localhost`) and can share storage (volumes). The helper container next to the main app is called a **sidecar**.
+
+- The main container runs the app (nginx).
+- The sidecar does a side job: sends logs to another place (ELK, CloudWatch), works as a proxy (Istio's Envoy), or renews certificates.
+- Both start and stop together and always run on the same node.
 
 ### What is a sidecar?
-> "A helper container in the same pod as the main app, like a log shipper or a proxy such as Envoy. It shares the pod's network (localhost) and volumes."
+**Definition:** A sidecar is a small helper container that runs in the same pod as the main app.
+
+- It does a side job, like sending the app's logs out or handling the app's network traffic (Envoy proxy).
+- It uses the same network as the app, so they talk on `localhost`.
+- It can read the app's files only if we add a shared volume.
 
 ### ReplicaSet vs Deployment?
-> "A ReplicaSet keeps N identical pods running. A Deployment manages ReplicaSets and adds rolling updates and rollbacks, so in practice we always create Deployments."
+| ReplicaSet | Deployment |
+|---|---|
+| Keeps a fixed number of the same pods running | Manages ReplicaSets |
+| No updates | Adds rolling updates and rollback |
 
-### What is a Service? What types?
-> "A Service gives pods a stable name and IP and load-balances to them by label. ClusterIP is internal only and the default; NodePort opens a port on every node; LoadBalancer creates a cloud load balancer."
+In real projects we always create **Deployments**.
+
+### What is a Service? What types are there?
+**Definition:** A Service gives pods a fixed name and IP and shares traffic between them.
+
+- Pods get a new IP every time they restart, so we can't use pod IPs.
+- The Service finds its pods **by label**.
+
+| Type | Who can reach it |
+|---|---|
+| **ClusterIP** (default) | Only inside the cluster |
+| **NodePort** | Outside, through a port on every node |
+| **LoadBalancer** | The internet, through a cloud load balancer |
 
 ### What is Ingress?
-> "Ingress is a set of HTTP routing rules (host and path) that sends external traffic to Services. An Ingress controller, like the AWS Load Balancer Controller, implements it, so one ALB serves many apps."
+**Definition:** Ingress is a set of rules that send outside web traffic to the right Service, by domain name or path.
+
+- An **Ingress controller**, like the AWS Load Balancer Controller, makes it work.
+- One load balancer can serve many apps.
 
 ### Labels vs annotations?
-> "Labels are key-value tags used by selectors to connect Services and Deployments to pods. Annotations hold extra info for tools and people, and aren't used for selecting."
+| Labels | Annotations |
+|---|---|
+| Tags like `app: nginx` | Extra information, like a build URL |
+| Used to **find** pods (selectors) | **Not** used to find pods |
 
 ### ConfigMap vs Secret?
-> "Both inject config into pods as env vars or files. ConfigMap is for non-secret config; Secret is for passwords and keys, base64-encoded (not encrypted by default), so in production we enable KMS encryption or use AWS Secrets Manager."
+| ConfigMap | Secret |
+|---|---|
+| Normal settings (DB host, log level) | Passwords and keys |
+| Plain text | Only base64-encoded, **not encrypted** |
+
+In production we turn on encryption or use AWS Secrets Manager.
 
 ### Requests vs limits?
-> "Requests are the guaranteed minimum CPU and memory, used for scheduling. Limits are the hard maximum: CPU above it is throttled, and memory above it gets the container OOMKilled."
-
-### Liveness vs readiness vs startup probe?
-> "Liveness restarts a stuck container. Readiness removes a pod from the Service until it's ready for traffic. Startup gives slow apps time to boot before the other probes begin."
+| Request | Limit |
+|---|---|
+| **Minimum** CPU and memory saved for the container | **Maximum** it can use |
+| Used by the scheduler to choose a node | Too much CPU → slowed down; too much memory → **OOMKilled** |
 
 ### What is a namespace?
-> "A virtual cluster inside a cluster that isolates resources per team or environment. Quotas and RBAC can be set per namespace."
+**Definition:** A namespace is a separate space inside one cluster, for one team or project.
+
+- Each namespace can have its own access rules and resource limits.
 
 ### StatefulSet vs Deployment?
-> "A StatefulSet gives each pod a stable name (`mysql-0`, `mysql-1`) and its own persistent volume, and starts pods in order, which databases need. Deployment pods are interchangeable."
+| Deployment | StatefulSet |
+|---|---|
+| All pods are the same and can be replaced | Each pod has a fixed name: `mysql-0`, `mysql-1` |
+| Shared or no disk | Each pod has its own disk |
+| Web apps, APIs | Databases |
 
 ### What is a DaemonSet?
-> "It runs one copy of a pod on every node, for things like log agents (Fluent Bit) or monitoring agents (node exporter)."
+**Definition:** A DaemonSet runs one copy of a pod on **every node**.
+
+- Used for log agents and monitoring agents.
 
 ### PV, PVC and StorageClass?
-> "A PersistentVolume is the actual storage, like an EBS disk. A PersistentVolumeClaim is a pod's request for storage. A StorageClass creates PVs dynamically when a PVC asks."
+| Object | Meaning |
+|---|---|
+| **PersistentVolume (PV)** | The real disk, like an EBS volume |
+| **PersistentVolumeClaim (PVC)** | A pod asking for a disk |
+| **StorageClass** | Creates the disk automatically when a PVC asks |
 
 ### What is HPA?
-> "The Horizontal Pod Autoscaler adds or removes pod replicas based on metrics like CPU, using metrics-server. Cluster Autoscaler or Karpenter adds nodes when pods can't fit."
+**Definition:** The Horizontal Pod Autoscaler adds or removes pod copies based on CPU or memory.
 
-### What is RBAC?
-> "Role-Based Access Control. A Role or ClusterRole lists allowed actions, and a RoleBinding gives that role to a user, group or ServiceAccount."
+- When there's no room for new pods, **Cluster Autoscaler** or **Karpenter** adds nodes.
 
-### Taints/tolerations vs node affinity?
-> "A taint on a node repels pods unless they have a matching toleration. Node affinity attracts pods to nodes with certain labels. Together they keep certain pods on certain nodes."
+### Taints and tolerations vs node affinity?
+| Taint + toleration | Node affinity |
+|---|---|
+| A taint **keeps pods away** from a node | **Pulls** a pod to nodes with certain labels |
+| Only pods with a matching toleration can run there | Example: run only on `t3.large` nodes |
 
 ### Rolling update vs blue-green vs canary?
-> "Rolling replaces pods gradually, the default for Deployments. Blue-green runs the new version alongside the old one and switches all traffic at once. Canary sends a small percentage of traffic to the new version first."
+| Strategy | How it works |
+|---|---|
+| **Rolling update** (default) | Replaces old pods a few at a time |
+| **Blue-green** | Runs the new version next to the old one, then moves all traffic at once |
+| **Canary** | Sends a small part of traffic, like 10%, to the new version first |
 
 ### How do you roll back a Deployment?
-> "`kubectl rollout undo deployment/app`, and I check history with `kubectl rollout history`."
+- `kubectl rollout undo deployment/app`.
+- See old versions with `kubectl rollout history deployment/app`.
 
 ---
 
 ## Say it with my project
 
-- "I created EKS clusters from a workstation with `eksctl`, using a YAML config with Spot managed node groups, then worked with pods, Services, ConfigMaps, Secrets and ReplicaSets on it."
+- "I created EKS clusters from a workstation with `eksctl` and a YAML file, using Spot nodes. Then I worked with pods, Services, ConfigMaps, Secrets and ReplicaSets on it."
 - "In my production-style EKS project I'm building the cluster with Terraform in `eu-north-1`, step by step."

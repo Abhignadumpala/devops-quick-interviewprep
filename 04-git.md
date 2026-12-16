@@ -2,47 +2,91 @@
 
 [← All topics](README.md)
 
+## Questions
+
 ### What is Git?
-> "Git is a distributed version control system. Every developer has the full history locally, and we share changes through a remote like GitHub."
+**Definition:** Git is a version control tool. It saves every change in our code.
+
+- We can see the full history and go back to an old version.
+- Every developer has a full copy on their laptop.
+- We share code through GitHub.
 
 ### Git vs GitHub?
-> "Git is the tool that tracks versions. GitHub is a hosting service for Git repos that adds pull requests, reviews, issues and Actions."
+| Git | GitHub |
+|---|---|
+| A tool on our laptop that saves versions | A website that stores Git projects online |
+| Works offline | Adds pull requests, reviews, GitHub Actions |
 
-### What are the three areas in Git?
-> "Working directory (my edits), staging area (`git add`) and the repository (`git commit`). Then `git push` sends commits to the remote."
+### What are the 3 areas in Git?
+1. **Working folder:** where I edit files.
+2. **Staging area:** files I picked with `git add`.
+3. **Repository:** saved with `git commit`.
+
+Then `git push` sends the commits to GitHub.
 
 ### `git fetch` vs `git pull`?
-> "`fetch` downloads new commits but doesn't change my files. `pull` is `fetch` plus `merge` into my current branch."
+| `git fetch` | `git pull` |
+|---|---|
+| Downloads new changes | Downloads **and merges** them |
+| Doesn't touch my files | Updates my branch |
 
 ### Merge vs rebase?
-> "Merge joins two branches with a merge commit and keeps the full history. Rebase replays my commits on top of the other branch, giving a straight line. I never rebase shared branches."
+| Merge | Rebase |
+|---|---|
+| Joins branches with a merge commit | Moves my commits on top of the other branch |
+| Keeps the full history | History is one straight line |
+| Safe on shared branches | Never on branches other people use |
 
-### How do you resolve a merge conflict?
-> "Git marks the conflict with `<<<<<<<`, `=======` and `>>>>>>>`. I edit the file to keep the right code, `git add` it, then commit or `git rebase --continue`."
+### How do you fix a merge conflict?
+1. Git marks the conflict in the file with `<<<<<<<`, `=======` and `>>>>>>>`.
+2. I keep the right code and delete the marks.
+3. `git add` the file, then `git commit`.
 
 ### `git reset` vs `git revert`?
-> "`reset` moves the branch back and can drop commits, which is fine locally only. `revert` creates a new commit that undoes an old one, which is safe on shared branches."
+| `git reset` | `git revert` |
+|---|---|
+| Moves the branch back; can delete commits | Makes a **new** commit that undoes an old one |
+| Only on my own laptop | Safe on shared branches |
 
 ### What is `git stash`?
-> "It saves my uncommitted changes aside so I can switch branches, and `git stash pop` brings them back."
+**Definition:** `git stash` saves my unfinished changes for later.
+
+- Then I can switch to another branch.
+- `git stash pop` brings the changes back.
 
 ### What is cherry-pick?
-> "`git cherry-pick <commit>` copies one specific commit onto my current branch, like a hotfix from main to a release branch."
+**Definition:** `git cherry-pick <commit>` copies **one** commit from another branch into my branch.
+
+- Example: copy one bug fix from `main` to a release branch.
 
 ### What branching strategy do you use?
-> "Trunk-based or GitHub flow: short feature branches off `main`, a pull request with review and CI checks, then merge. Release branches only when we support many versions."
+**Answer:** Short feature branches from `main`.
+
+1. Create a branch for the feature.
+2. Open a pull request when it's ready.
+3. A teammate reviews it and the pipeline must pass.
+4. Merge it into `main`.
 
 ### What is a pull request?
-> "A request to merge my branch into another. Teammates review the code and CI must pass before merging."
+**Definition:** A request to merge my branch into another branch.
+
+- Teammates review the code.
+- CI checks must pass before merging.
 
 ### How do you protect the main branch?
-> "Branch protection rules: no direct pushes, required reviews and required status checks, so the pipeline must pass."
+**Answer:** With branch protection rules.
+
+- Nobody can push directly to `main`.
+- A review is required.
+- The pipeline must pass.
 
 ### What is `.gitignore`?
-> "A file listing what Git should not track, like `node_modules/`, `.env`, `*.tfstate` and build output."
+**Definition:** A file that lists what Git should **not** save.
+
+- Examples: `node_modules/`, `.env` (passwords), `*.tfstate` (Terraform state).
 
 ---
 
 ## Say it with my project
 
-- **Branch protection:** "In my DevSecOps pipeline repo I made the CI pipeline a required status check, so a pull request can't merge unless lint and tests pass."
+- **Branch protection:** "In my DevSecOps pipeline repo I made the pipeline a required check. A pull request can't be merged until lint and tests pass."

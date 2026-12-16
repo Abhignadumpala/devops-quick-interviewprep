@@ -2,44 +2,89 @@
 
 [← All topics](README.md)
 
+> The class questions about cron and disk alerts are in [02 · Linux](02-linux.md).
+
+## Questions
+
 ### What is shell scripting?
-> "Writing Linux commands into a file so they run automatically, with variables, conditions, loops and functions. It's used to automate installs, backups and deployments."
+**Definition:** Shell scripting means writing Linux commands in a file, so they run automatically.
+
+- We can use variables, conditions (`if`), loops and functions.
+- We use it to install software, take backups and deploy apps.
 
 ### What is a shebang?
-> "The first line, like `#!/bin/bash`, which tells the system which interpreter runs the script."
+**Definition:** The first line of a script, like `#!/bin/bash`.
+
+- It tells Linux which program should run the script.
 
 ### What is an exit status?
-> "Every command returns a number: `0` means success, anything else means failure. I read it with `$?` and use it to stop or continue the script."
+**Definition:** The number a command returns when it finishes.
+
+- `0` means **success**.
+- Any other number means it **failed**.
+- I check it with `$?`.
 
 ### What are special variables?
-> "`$0` is the script name, `$1..$9` are arguments, `$#` is the number of arguments, `$@` is all arguments, `$?` is the last exit status and `$$` is the script's PID."
+| Variable | Meaning |
+|---|---|
+| `$0` | Script name |
+| `$1`, `$2` … | Inputs (arguments) |
+| `$#` | How many inputs |
+| `$@` | All inputs |
+| `$?` | Result of the last command |
+| `$$` | The script's PID |
 
 ### What does `set -e` do?
-> "It stops the script at the first failing command, so it doesn't continue in a broken state. `set -u` fails on undefined variables, and `set -o pipefail` catches failures inside pipes."
+**Definition:** It stops the script as soon as one command fails.
+
+- Without it, the script continues and can break things.
 
 ### How do you check if a script runs as root?
-> "Check `$(id -u)`: if it isn't `0`, print an error and `exit 1`."
+**Answer:** Check `$(id -u)`.
 
-### What is idempotency in scripts?
-> "Running the script twice gives the same result without errors. For example, check `id roboshop` before creating the user, or `mkdir -p` instead of `mkdir`."
+- If it's not `0`, the user is not root.
+- Then show an error and stop with `exit 1`.
+
+### What is idempotency in a script?
+**Definition:** I can run the script again and again and get the same result, with no errors.
+
+- Check if the user exists before creating it: `id roboshop`.
+- Use `mkdir -p`, so it doesn't fail if the folder exists.
 
 ### Why use functions?
-> "To avoid repeating code, like one `VALIDATE` function that checks the exit status and prints success or failure for every step."
+**Answer:** So we don't repeat the same code.
+
+- Example: one `VALIDATE` function checks if each step passed or failed and prints a message.
 
 ### How do you redirect output and errors?
-> "`>` writes stdout to a file, `>>` appends, `2>` redirects errors, and `&>>` appends both. I send logs to a log file and keep the screen clean."
+| Symbol | Meaning |
+|---|---|
+| `>` | Write output to a file (replace) |
+| `>>` | Add output to the end of a file |
+| `2>` | Write errors to a file |
+| `&>>` | Add both output and errors |
 
-### How do you schedule a script?
-> "With cron: `crontab -e` and a line like `0 2 * * * /opt/backup.sh` runs it daily at 2 AM."
+### How do you run a script on a schedule?
+**Answer:** With cron.
+
+- `crontab -e`, then add a line like `0 2 * * * /opt/backup.sh`.
+- This runs the script every day at 2 AM.
 
 ### How do you debug a shell script?
-> "Run it with `bash -x script.sh` to print each command before it runs."
+**Answer:** Run it with `bash -x script.sh`.
 
-### Limitations of shell scripts?
-> "They're hard to make idempotent, they don't handle errors well, run on one server at a time, and are hard to maintain at scale. That's why we move to Ansible."
+- It prints every command before it runs, so I see where it fails.
+
+### What are the limits of shell scripts?
+- Hard to make them safe to run twice.
+- Weak error handling.
+- They work on one server at a time.
+- Hard to maintain when they get big.
+
+That's why we move to **Ansible**.
 
 ---
 
 ## Say it with my project
 
-- "I automated the full RoboShop setup with shell scripts: one script per service, a common functions file with `VALIDATE`, root checks, logging to `/var/log`, and idempotent user and folder creation. Then I moved it to Ansible because shell wasn't scaling."
+- "I automated the full RoboShop setup with shell scripts: one script per service, a common functions file with `VALIDATE`, a root check, logs in `/var/log`, and safe checks before creating users and folders. Then I moved to Ansible because shell scripts didn't scale well."
