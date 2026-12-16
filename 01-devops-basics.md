@@ -6,7 +6,9 @@
 > "DevOps is a culture and set of practices that brings development and operations together to deliver software faster and more reliably. It uses automation, CI/CD, infrastructure as code and monitoring so changes go from commit to production in small, safe steps."
 
 ### Why do companies need DevOps?
-> "Without it, dev and ops work in silos, releases are slow and manual, and failures are hard to trace. DevOps shortens release cycles, reduces failed deployments and makes recovery faster."
+> "Without DevOps, the developer team and the operations team work separately and don't talk much. Releases are slow and done by hand, and when something breaks it's hard to find the cause. DevOps makes releases faster, reduces failures and helps fix problems quickly."
+
+**Silos** = teams that work separately, each in its own box, with little talking or sharing. Developers write code and "throw it over the wall" to operations, and when it breaks each team blames the other.
 
 ### What is SDLC?
 > "The Software Development Life Cycle is the set of phases to build software: plan, design, develop, test, deploy and maintain. DevOps automates and connects these phases so they repeat quickly."
