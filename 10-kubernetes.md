@@ -118,6 +118,99 @@ Confirm with `kubectl describe pod`: the events say which probe failed.
 - A mesh adds delay and uses more CPU and memory in every pod.
 - It adds new things that can break and takes time to learn.
 
+### How does external traffic reach pods inside your cluster?
+**Answer:** Only a load balancer in the public subnet is open to the internet. It forwards traffic to the pods in private subnets.
+
+1. **LoadBalancer Service:** AWS creates a load balancer in the public subnet. It sends traffic to the **NodePort** on the worker nodes, and **kube-proxy** sends it to a healthy pod.
+2. **Ingress + AWS Load Balancer Controller** (used in production): **one ALB** routes by path or host (`/cart` → cart, `/user` → user). In **IP mode**, it sends traffic **straight to the pod IPs**.
+3. **Security:** the node security group allows traffic only from the load balancer. The NAT Gateway is for **outbound** traffic only (image pulls, updates).
+
+```
+ User ─► Route 53 ─► ALB (public subnet) ─► Ingress rules ─► Service ─► Pod (private subnet)
+```
+
+- **ClusterIP is not a stop on this path.** It's only for traffic inside the cluster (like cart → catalogue).
+- **Instance mode:** ALB → NodePort → pod. **IP mode:** ALB → pod IP directly (fewer hops).
+
+### What are Ingress rules?
+**Definition:** The "if the URL looks like this, send it to that Service" lines inside an Ingress.
+
+| Type | Example |
+|---|---|
+| **Path-based** | `roboshop.com/cart` → cart, `roboshop.com/user` → user |
+| **Host-based** | `api.roboshop.com` → api, `shop.roboshop.com` → frontend |
+
+- The AWS Load Balancer Controller reads the Ingress and creates **one ALB** with these rules.
+- With `target-type: ip`, the ALB uses the Service only to **find the pod IPs**, then sends traffic directly to the pods.
+
+### LoadBalancer Service vs Ingress?
+| LoadBalancer Service | Ingress |
+|---|---|
+| 1 load balancer **per service** (costly) | **1 ALB** for many services |
+| No URL routing | Path and host routing |
+| HTTPS on every LB | HTTPS in one place (ACM on the ALB) |
+
+### What is `externalTrafficPolicy`?
+**Answer:** It decides what a node does when it has no matching pod.
+
+| Setting | What happens | Client IP |
+|---|---|---|
+| `Cluster` (default) | Node can forward to a pod on another node (extra hop) | Hidden ❌ |
+| `Local` | Node sends only to its own pods | Kept ✅ |
+
+### Why do we keep storage outside the cluster? Why PV and PVC?
+**Answer:** Pods and nodes are ephemeral. If data lives inside a pod or node, it's lost when they die. So we create storage outside the cluster (EBS, NFS/EFS) and bring it in with PV and PVC.
+
+- **PV (PersistentVolume):** the external storage inside Kubernetes. It defines capacity, access mode, backend (NFS server IP + path, or EBS volume ID) and reclaim policy. Cluster-wide, usually made by Ops.
+- **PVC (PersistentVolumeClaim):** the app's request for storage ("I need 5Gi with RWX"). It lives in a namespace, made by the developer.
+- Kubernetes can't use NFS/EBS directly. PV and PVC are the bridge.
+
+```
+ Pod ─► PVC ─► PV ─► NFS / EFS (outside the cluster)
+```
+
+- **One line:** EFS is storage created outside the cluster. PV brings it into the cluster. PVC gives it to the pod.
+
+### How do a PV and a PVC bind?
+**Answer:** The PVC asks, Kubernetes finds a matching PV, and both become **Bound**.
+
+- ✅ **Access modes** match (e.g. both RWX).
+- ✅ The PV has **at least** the storage the PVC asks for (a 5Gi PVC can bind to a 10Gi PV, not a 2Gi one).
+- ✅ **storageClassName** matches. One PV binds to one PVC.
+
+Then the pod uses the PVC:
+
+- ✅ `claimName` in the pod/MongoDB YAML = the PVC's `metadata.name`.
+- ✅ The pod is in the **same namespace** as the PVC.
+
+| Access mode | Meaning | Used by |
+|---|---|---|
+| RWO | One node reads and writes | EBS |
+| ROX | Many nodes, read-only | |
+| RWX | Many nodes read and write | NFS / EFS |
+| RWOP | Only one pod | |
+
+### A pod is stuck in Pending with no container running. Could it be the PVC?
+**Answer:** Yes. A missing or unbound PVC is a common reason.
+
+1. `kubectl describe pod <pod> -n <ns>`: look for `persistentvolumeclaim "x" not found` or `pod has unbound immediate PersistentVolumeClaims`.
+2. `kubectl get pvc -n <ns>`: the status must be **Bound**.
+3. Check: the PVC is in the **same namespace** as the pod, `claimName` is spelled right, and the access mode, size and storageClassName match the PV.
+
+- If the pod is stuck in **ContainerCreating** instead, the PVC is bound but the **mount fails**. Check that nodes can reach NFS/EFS (security group, port 2049).
+
+### What is static vs dynamic provisioning (StorageClass)?
+**Answer:** Static means Ops creates the disk and PV by hand. Dynamic means we only create the PVC, and the **StorageClass** creates the PV automatically.
+
+| Storage | What the StorageClass creates |
+|---|---|
+| **EBS** | A whole new disk + the PV |
+| **EFS** | A new folder (access point) in an **existing** EFS + the PV |
+| **NFS** | A new folder on an **existing** NFS server + the PV (needs a provisioner like csi-driver-nfs) |
+
+- The developer still writes the PVC. Only the PV and the storage are automatic.
+- For EBS, use `volumeBindingMode: WaitForFirstConsumer` so the disk is made in the same AZ as the pod.
+
 ## Other Questions
 
 ### What is Kubernetes (K8s)?
