@@ -1,0 +1,14 @@
+# Interview Questions
+
+[← All topics](../README.md)
+
+Extra interview questions, one file per topic, with short answers in simple English.
+
+| # | Topic | Covers |
+|---|---|---|
+| 01 | [AWS: ALB vs NLB vs API Gateway](01-aws-alb-nlb-api-gateway.md) | Comparison table, short spoken answers, NLB TCP/UDP, API Gateway |
+| 02 | [AWS: EBS vs EFS vs NFS](02-aws-ebs-efs-nfs.md) | One AZ vs multi-AZ, managed NFS |
+| 03 | [Docker: lightweight base images](03-docker-lightweight-base-images.md) | scratch, distroless, alpine, slim, lab vs production |
+| 04 | [Kubernetes: external traffic & Ingress](04-k8s-external-traffic-ingress.md) | How traffic reaches pods, Ingress rules, LoadBalancer vs Ingress, externalTrafficPolicy |
+| 05 | [Kubernetes: PV, PVC & StorageClass](05-k8s-pv-pvc-storage.md) | Why storage is outside the cluster, PV/PVC binding, PVC Pending, static vs dynamic |
+| 06 | [Kubernetes: pod stuck in Pending](06-k8s-pod-pending-rca.md) | All reasons, troubleshooting steps, RCA and prevention |
