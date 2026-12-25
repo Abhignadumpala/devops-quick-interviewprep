@@ -198,6 +198,7 @@ Then the pod uses the PVC:
 3. Check: the PVC is in the **same namespace** as the pod, `claimName` is spelled right, and the access mode, size and storageClassName match the PV.
 
 - If the pod is stuck in **ContainerCreating** instead, the PVC is bound but the **mount fails**. Check that nodes can reach NFS/EFS (security group, port 2049).
+- All other Pending reasons, troubleshooting and RCA: [15 · Scenarios](15-scenarios-troubleshooting.md#a-pod-is-stuck-in-pending-what-are-the-reasons-how-do-you-troubleshoot-and-how-do-you-stop-it-happening-again).
 
 ### What is static vs dynamic provisioning (StorageClass)?
 **Answer:** Static means Ops creates the disk and PV by hand. Dynamic means we only create the PVC, and the **StorageClass** creates the PV automatically.

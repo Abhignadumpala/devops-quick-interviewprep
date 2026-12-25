@@ -23,7 +23,7 @@ Short answers in simple English for **quick revision before an interview**. Each
 | 12 | [Helm, Argo CD & GitOps](12-helm-argocd-gitops.md) | Charts, values, releases, GitOps, sync, drift |
 | 13 | [Monitoring & observability](13-monitoring-logging.md) | OpenTelemetry, Prometheus, Grafana, ELK, CloudWatch, SLI/SLO |
 | 14 | [DevSecOps](14-devsecops.md) | SAST/SCA, supply chain, image signing, 4C's, Falco, secrets |
-| 15 | [Scenario & troubleshooting](15-scenarios-troubleshooting.md) | CrashLoopBackOff, ImagePullBackOff, 502/503, API server down, disk full |
+| 15 | [Scenario & troubleshooting](15-scenarios-troubleshooting.md) | CrashLoopBackOff, ImagePullBackOff, Pending pods (reasons + RCA), 502/503, API server down, disk full |
 | 16 | [Kubernetes security](16-kubernetes-security.md) | RBAC, ServiceAccounts, Pod Identity, Security Context, certificates, pod priority, production EKS |
 | 17 | [Disaster recovery & migration](17-disaster-recovery-migration.md) | 4 DR strategies, RTO/RPO, 6 R's of migration |
 
