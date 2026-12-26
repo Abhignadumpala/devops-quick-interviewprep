@@ -2,6 +2,29 @@
 
 [← Interview questions](README.md) · [← All topics](../README.md)
 
+## ⚡ Short version (quick revision)
+
+**What is an API call?** An API lets one program talk to another. An **API call** is one request and its response: the app asks the server for data or an action, and gets an answer back, usually as JSON.
+
+```
+ App ──► GET /cart ──► Server
+     ◄── 200 OK + JSON ◄──
+```
+
+- **Method:** GET (read), POST (create), PUT (update), DELETE (remove)
+- **Status code:** 200 OK, 401 not logged in, 404 not found, 500 server error
+- **DevOps examples:** `kubectl get pods`, `aws s3 ls`, `terraform apply` are all API calls
+
+**Do we use API Gateway for everything?** No.
+- **API Gateway** → Lambda / serverless and public APIs that need login and rate limits
+- **ALB + Ingress** → apps on EKS
+- **NLB** → TCP/UDP apps
+- **ClusterIP Service** → calls between services inside the cluster
+
+> "An API call is a request from a client to a server that returns a response. API Gateway is used for serverless and public APIs, but EKS apps usually use an ALB with Ingress, and internal calls go through Kubernetes Services."
+
+---
+
 ## ⭐ Very Important
 
 ### What is an API call?
