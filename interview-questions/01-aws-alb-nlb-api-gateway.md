@@ -16,17 +16,17 @@
 | Login / rate limits | Basic | ❌ | ✅ Built in |
 | Used for | Websites, microservices, EKS Ingress | Databases, gaming, IoT, fixed IP | Public APIs, Lambda |
 
-### Explain ALB in short.
-**Answer:** "An ALB is a Layer 7 load balancer for HTTP and HTTPS. It reads the request, so it routes by path or host, like `/cart` to the cart service. We use it for web apps and as the Ingress in EKS."
+### Explain ALB.
+**Say it like this:**
+> "An ALB, or Application Load Balancer, works at Layer 7, so it understands web traffic: HTTP and HTTPS. Because it can read the request, it can send it to the right place. For example, `/cart` goes to the cart service and `/user` goes to the user service, or `api.shop.com` goes to the API. It also handles HTTPS with an ACM certificate and can redirect HTTP to HTTPS. In Kubernetes, the AWS Load Balancer Controller creates an ALB from an Ingress. So we use an ALB for websites, microservices and EKS Ingress."
 
-- HTTPS with an ACM certificate, and it can redirect HTTP to HTTPS.
-- The AWS Load Balancer Controller creates an ALB from a Kubernetes Ingress.
+**Short version:** "An ALB is a Layer 7 load balancer for HTTP and HTTPS. It reads the request and routes by path or host. We use it for web apps and EKS Ingress."
 
-### Explain NLB in short.
-**Answer:** "An NLB is a Layer 4 load balancer for TCP and UDP. It doesn't read the request, so it's very fast, gives a static IP and keeps the client IP. We use it for high-performance or non-HTTP apps."
+### Explain NLB.
+**Say it like this:**
+> "An NLB, or Network Load Balancer, works at Layer 4, so it only looks at the IP address and port. It doesn't read the request. That's why it's very fast and can handle millions of requests with very low delay. It also gives a static IP, which an ALB can't, and it keeps the client's real IP address. So we use an NLB for databases, gaming, IoT, gRPC and other TCP or UDP apps, or whenever we need a fixed IP."
 
-- Handles millions of requests with very low delay.
-- Gives a static IP / Elastic IP. An ALB can't.
+**Short version:** "An NLB is a Layer 4 load balancer for TCP and UDP. It doesn't read the request, so it's very fast, gives a static IP and keeps the client IP."
 
 ### Does an NLB work with TCP and UDP?
 **Answer:** Yes, both. It only looks at the IP and port, not the content.
@@ -41,7 +41,10 @@
 - An **ALB** works **only** with HTTP and HTTPS. It can't handle UDP or database traffic.
 
 ### What is API Gateway?
-**Answer:** "API Gateway is like a security guard in front of my backend. Every request goes to it first. It checks who you are and how many requests you send, then forwards the request to my app or Lambda. AWS manages it, so there's no server to run."
+**Say it like this:**
+> "API Gateway is a fully managed front door for APIs. Every request comes to API Gateway first. It checks who the user is, using Cognito, IAM or JWT. It controls how many requests each user can send, using rate limits and API keys. It can also cache responses and check that the request is valid. Then it forwards the request to the backend: usually Lambda, but it can also be an ALB, an NLB or any HTTP service. AWS manages it, so there's no server to run, and we pay per request. So we use it for public APIs, serverless apps, and any API that needs login or limits per user."
+
+**Short version:** "API Gateway is like a security guard in front of my backend. It checks who you are and how many requests you send, then forwards the request to my app or Lambda."
 
 - 🔐 **Checks identity:** Cognito, IAM or JWT login.
 - 🚦 **Controls traffic:** rate limits, API keys and usage plans.
@@ -50,3 +53,5 @@
 ```
  User ─► API Gateway (auth, limits) ─► VPC Link ─► private NLB/ALB ─► EKS pods
 ```
+
+> **Tip:** explain any AWS service in this order: **what it is → how it works → key features → when we use it.**
