@@ -54,4 +54,21 @@
  User ─► API Gateway (auth, limits) ─► VPC Link ─► private NLB/ALB ─► EKS pods
 ```
 
+### Why do you choose API Gateway for Lambda?
+**Answer:** "Lambda has no endpoint of its own, so I use API Gateway to give it an HTTPS URL. Both are serverless and pay-per-request, so the cost stays low and it scales automatically. API Gateway also handles auth, API keys and rate limiting before Lambda runs, which protects both the function and the bill."
+
+- **Gives Lambda a URL:** it turns the HTTP request into an event, calls Lambda and returns the response.
+- **Both serverless:** no servers, auto scaling, pay per request. An ALB costs money every hour, even with no traffic.
+- **Security and limits:** login, API keys and throttling happen before Lambda runs.
+
+```
+ User ─► API Gateway (URL, auth, limits) ─► Lambda ─► DynamoDB
+```
+
+| Option | When to use |
+|---|---|
+| **API Gateway** | Public APIs with auth, API keys, rate limits, many routes (most common) |
+| **Lambda Function URL** | One simple function, no API keys or rate limits |
+| **ALB → Lambda** | Already have an ALB, or very high steady traffic |
+
 > **Tip:** explain any AWS service in this order: **what it is → how it works → key features → when we use it.**
