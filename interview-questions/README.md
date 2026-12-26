@@ -14,3 +14,4 @@ Extra interview questions, one file per topic, with short answers in simple Engl
 | 06 | [Kubernetes: pod stuck in Pending](06-k8s-pod-pending-rca.md) | All reasons, troubleshooting steps, RCA and prevention |
 | 07 | [Introduction: tell me about yourself](07-introduction-tell-me-about-yourself.md) | 4-part intro, skills and tools, day-to-day work |
 | 08 | [Explain your CI/CD pipeline](08-cicd-pipeline-explanation.md) | PR checks, OIDC, Docker + ECR, GitOps with Helm + Argo CD, canary with Argo Rollouts, expand/contract, auto rollback |
+| 09 | [What is an API call? API Gateway for everything?](09-api-call-and-when-api-gateway.md) | Parts of an API call, status codes, when to use API Gateway vs ALB/NLB/Services |
