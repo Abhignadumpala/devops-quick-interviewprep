@@ -12,3 +12,5 @@ Extra interview questions, one file per topic, with short answers in simple Engl
 | 04 | [Kubernetes: external traffic & Ingress](04-k8s-external-traffic-ingress.md) | How traffic reaches pods, Ingress rules, LoadBalancer vs Ingress, externalTrafficPolicy |
 | 05 | [Kubernetes: PV, PVC & StorageClass](05-k8s-pv-pvc-storage.md) | Why storage is outside the cluster, PV/PVC binding, PVC Pending, static vs dynamic |
 | 06 | [Kubernetes: pod stuck in Pending](06-k8s-pod-pending-rca.md) | All reasons, troubleshooting steps, RCA and prevention |
+| 07 | [Introduction: tell me about yourself](07-introduction-tell-me-about-yourself.md) | 4-part intro, skills and tools, day-to-day work |
+| 08 | [Explain your CI/CD pipeline](08-cicd-pipeline-explanation.md) | PR checks, OIDC, Docker + ECR, GitOps with Helm + Argo CD, canary with Argo Rollouts, expand/contract, auto rollback |
