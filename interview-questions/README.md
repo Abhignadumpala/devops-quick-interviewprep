@@ -16,3 +16,4 @@ Extra interview questions, one file per topic, with short answers in simple Engl
 | 08 | [Explain your CI/CD pipeline](08-cicd-pipeline-explanation.md) | PR checks, OIDC, Docker + ECR, GitOps with Helm + Argo CD, canary with Argo Rollouts, expand/contract, auto rollback |
 | 09 | [What is an API call? API Gateway for everything?](09-api-call-and-when-api-gateway.md) | Parts of an API call, status codes, when to use API Gateway vs ALB/NLB/Services |
 | 10 | [Kubernetes: autoscaling, Karpenter vs Cluster Autoscaler](10-k8s-autoscaling-karpenter-vs-cluster-autoscaler.md) | What AWS scales, HPA + Karpenter flow, why Karpenter over Cluster Autoscaler, fixed system node group |
+| 11 | [AWS: CloudWatch vs CloudTrail](11-aws-cloudwatch-vs-cloudtrail.md) | Monitoring vs auditing, short spoken answer |
